@@ -1,0 +1,36 @@
+name: terraform-checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Create a throwaway SSH key (the config reads a public key file)
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keygen -t ed25519 -N "" -C ci-throwaway -f ~/.ssh/id_ed25519_azure_lab
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialise without a backend
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        run: terraform validate
