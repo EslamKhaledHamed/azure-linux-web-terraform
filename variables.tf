@@ -8,3 +8,9 @@ variable "ssh_public_key_path" {
   type        = string
   default     = "~/.ssh/id_ed25519_azure_lab.pub"
 }
+
+variable "vm_size" {
+  description = "Azure VM size. Small and cheap for a lab; availability varies by region."
+  type        = string
+  default     = "Standard_B1s"
+}

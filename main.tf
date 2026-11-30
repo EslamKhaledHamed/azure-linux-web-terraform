@@ -76,3 +76,31 @@ resource "azurerm_network_interface" "web" {
     public_ip_address_id          = azurerm_public_ip.web.id
   }
 }
+
+resource "azurerm_linux_virtual_machine" "web" {
+  name                            = "vm-linux-web"
+  resource_group_name             = azurerm_resource_group.main.name
+  location                        = azurerm_resource_group.main.location
+  size                            = var.vm_size
+  admin_username                  = "azureadmin"
+  disable_password_authentication = true
+  network_interface_ids           = [azurerm_network_interface.web.id]
+  custom_data                     = base64encode(file("${path.module}/cloud-init.yaml"))
+
+  admin_ssh_key {
+    username   = "azureadmin"
+    public_key = file(var.ssh_public_key_path)
+  }
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "ubuntu-24_04-lts"
+    sku       = "server"
+    version   = "latest"
+  }
+}
