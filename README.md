@@ -4,7 +4,7 @@ Infrastructure as code for a small Linux web server on Azure: resource group, vi
 
 ## Status
 
-- Written and checked locally with `terraform fmt` and `terraform validate`.
+- Written and checked locally with `terraform fmt` and `terraform validate`. The same two checks run automatically in GitHub Actions on every push (see `.github/workflows/terraform-checks.yml`); they need no Azure login.
 - **Not deployed.** No `terraform plan` or `terraform apply` has been run against a real Azure subscription, so the code is untested against Azure. VM size and region availability have not been verified.
 
 ## What it creates (8 resources)
